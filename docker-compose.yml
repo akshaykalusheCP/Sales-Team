@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: staffing_agents_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: staffing
+      POSTGRES_PASSWORD: staffing
+      POSTGRES_DB: staffing_agents
+    ports:
+      - "${POSTGRES_HOST_PORT:-55433}:5432"
+    volumes:
+      - staffing_pg_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: staffing_agents_app
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+
+volumes:
+  staffing_pg_data:

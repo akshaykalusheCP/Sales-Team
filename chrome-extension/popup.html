@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staffing AI Agents</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Staffing AI</h1>
+          <p id="status">Ready</p>
+        </div>
+        <button id="settingsButton" class="icon-button" type="button" title="API settings">⚙</button>
+      </header>
+
+      <section id="settingsPanel" class="settings hidden">
+        <label>
+          Backend URL
+          <input id="apiBase" type="url" value="http://localhost:8000">
+        </label>
+        <button id="saveSettings" type="button">Save</button>
+      </section>
+
+      <nav class="tabs" aria-label="Agent tabs">
+        <button class="tab active" type="button" data-tab="profile">Profile</button>
+        <button class="tab" type="button" data-tab="comments">Comments</button>
+      </nav>
+
+      <section id="profileTab" class="panel">
+        <div class="button-row">
+          <button id="getDetails" class="primary" type="button">Get Details</button>
+          <button id="captureProfile" class="secondary" type="button">Score Match</button>
+        </div>
+        <label>
+          Known candidate JSON
+          <textarea id="knownCandidate" rows="5" placeholder='{"name":"Jane Doe","company":"Acme"}'></textarea>
+        </label>
+        <div id="profileResult" class="result empty">No profile captured yet.</div>
+      </section>
+
+      <section id="commentsTab" class="panel hidden">
+        <label>
+          Persona
+          <input id="persona" type="text" value="IT staffing recruiter">
+        </label>
+        <button id="readPost" class="secondary" type="button">Use Visible Page Text</button>
+        <label>
+          LinkedIn post
+          <textarea id="postText" rows="7" placeholder="Paste the post text here"></textarea>
+        </label>
+        <button id="suggestComments" class="primary" type="button">Suggest Comments</button>
+        <div id="commentResult" class="result empty">No suggestions yet.</div>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

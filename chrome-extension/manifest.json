@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Staffing AI Agents",
+  "version": "0.1.0",
+  "description": "User-triggered LinkedIn profile capture and comment suggestions for recruiters.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Staffing AI Agents"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"]
+}
