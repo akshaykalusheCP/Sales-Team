@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from app.agents.candidate_intelligence import enrich_candidate_and_score
 from app.agents.comment_generator import suggest_comments
 from app.agents.message_drafter import draft_outreach
 from app.agents.profile_resolver import extract_profile_fields, fetch_profile_data, score_match
@@ -50,9 +51,26 @@ class OutreachRequest(BaseModel):
     tone: str = "warm, direct, specific"
 
 
+class PostImage(BaseModel):
+    url: str = Field(..., max_length=4000)
+    alt: str = Field(default="", max_length=500)
+
+
 class CommentRequest(BaseModel):
-    post_text: str
-    persona: str
+    post_text: str = Field(..., min_length=5, max_length=12000)
+    persona: str = Field(default="", max_length=400)
+    role: str = Field(default="HR recruiter", max_length=100)
+    goal: str = Field(default="build a genuine professional connection", max_length=200)
+    post_images: list[PostImage] = Field(default_factory=list, max_length=6)
+
+
+class CandidateIntelligenceRequest(BaseModel):
+    jd_text: str = Field(..., min_length=20)
+    resume_text: str | None = None
+    visible_text: str | None = None
+    candidate_urls: list[str] | None = None
+    known_candidate: dict[str, Any] | None = None
+    candidate_name: str | None = None
 
 
 @app.get("/health")
@@ -146,7 +164,18 @@ def outreach(req: OutreachRequest):
 
 @app.post("/agents/suggest-comments")
 def comments(req: CommentRequest):
-    result = _call_agent(lambda: suggest_comments(req.post_text, req.persona))
+    result = _call_agent(
+        lambda: suggest_comments(
+            req.post_text,
+            req.persona,
+            [image.model_dump() for image in req.post_images],
+            role=req.role,
+            goal=req.goal,
+        )
+    )
+
+    if "error" not in result:
+        result["persona_used"] = " · ".join(filter(None, [req.role, req.goal, req.persona]))
 
     if "error" not in result:
         _execute(
@@ -157,6 +186,21 @@ def comments(req: CommentRequest):
             (req.persona, req.post_text, result),
         )
 
+    return result
+
+
+@app.post("/agents/enrich-candidate")
+def enrich_candidate(req: CandidateIntelligenceRequest):
+    result = _call_agent(
+        lambda: enrich_candidate_and_score(
+            jd_text=req.jd_text,
+            resume_text=req.resume_text,
+            visible_text=req.visible_text,
+            candidate_urls=req.candidate_urls,
+            known_candidate=req.known_candidate,
+            candidate_name=req.candidate_name,
+        )
+    )
     return result
 
 

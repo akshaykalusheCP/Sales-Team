@@ -8,32 +8,60 @@
   </head>
   <body>
     <main class="shell">
-      <header class="topbar">
-        <div>
-          <h1>Staffing AI</h1>
-          <p id="status">Ready</p>
+      <section class="hero-card">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <h1>Staffing AI</h1>
+            <p>Recruiter workflows that feel focused and effortless.</p>
+          </div>
         </div>
         <button id="settingsButton" class="icon-button" type="button" title="API settings">⚙</button>
-      </header>
+      </section>
+
+      <div id="statusBanner" class="status-banner info" role="status">
+        <span class="status-dot"></span>
+        <span id="status">Ready to help</span>
+      </div>
 
       <section id="settingsPanel" class="settings hidden">
-        <label>
-          Backend URL
-          <input id="apiBase" type="url" value="http://localhost:8000">
-        </label>
-        <button id="saveSettings" type="button">Save</button>
+        <div class="card-section">
+          <label>
+            Backend URL
+            <input id="apiBase" type="url" value="http://localhost:8000">
+          </label>
+          <div class="button-row compact">
+            <button id="saveSettings" class="primary" type="button">Save</button>
+            <button id="resetSettings" class="secondary" type="button">Reset</button>
+          </div>
+          <p class="hint">Use your local backend URL when the API runs elsewhere.</p>
+        </div>
       </section>
 
       <nav class="tabs" aria-label="Agent tabs">
         <button class="tab active" type="button" data-tab="profile">Profile</button>
+        <button class="tab" type="button" data-tab="outreach">Outreach</button>
         <button class="tab" type="button" data-tab="comments">Comments</button>
       </nav>
 
       <section id="profileTab" class="panel">
+        <div class="panel-intro">
+          <h2>Profile scoring</h2>
+          <p>Capture visible profile details and score the match.</p>
+        </div>
         <div class="button-row">
           <button id="getDetails" class="primary" type="button">Get Details</button>
-          <button id="captureProfile" class="secondary" type="button">Score Match</button>
         </div>
+        <label>
+          Job description
+          <textarea id="jobDescription" rows="5" placeholder="Paste the role requirements here"></textarea>
+        </label>
+        <label>
+          Candidate URLs
+          <textarea id="candidateUrls" rows="3" placeholder="https://linkedin.com/in/...
+https://github.com/..."></textarea>
+        </label>
+        <button id="enrichCandidate" class="primary" type="button">Enrich &amp; Score</button>
         <label>
           Known candidate JSON
           <textarea id="knownCandidate" rows="5" placeholder='{"name":"Jane Doe","company":"Acme"}'></textarea>
@@ -41,18 +69,66 @@
         <div id="profileResult" class="result empty">No profile captured yet.</div>
       </section>
 
+      <section id="outreachTab" class="panel hidden">
+        <div class="panel-intro">
+          <h2>Outreach draft</h2>
+          <p>Automatically use the current LinkedIn profile to create a personalized draft.</p>
+        </div>
+        <label>Role requirement
+          <textarea id="outreachRequirement" rows="5" placeholder="Automatically reused from the Profile tab"></textarea>
+        </label>
+        <label>Candidate background — optional override
+          <textarea id="outreachBackground" rows="5" placeholder="Automatically captured from the current LinkedIn profile"></textarea>
+        </label>
+        <label>Channel
+          <select id="outreachChannel">
+            <option value="linkedin">LinkedIn</option>
+            <option value="email">Email</option>
+          </select>
+        </label>
+        <label>Tone
+          <input id="outreachTone" type="text" value="warm, direct, specific">
+        </label>
+        <button id="generateOutreach" class="primary" type="button">Generate from current profile</button>
+        <p class="hint">Candidate details are captured automatically. Review the draft before copying and sending.</p>
+        <div id="outreachResult" class="result empty">No outreach drafted yet.</div>
+      </section>
+
       <section id="commentsTab" class="panel hidden">
-        <label>
-          Persona
-          <input id="persona" type="text" value="IT staffing recruiter">
+        <div class="panel-intro">
+          <h2>Comment drafts</h2>
+          <p>Use page context or paste a post to get polished suggestions.</p>
+        </div>
+        <label>Your role
+          <select id="commentRole">
+            <option value="HR recruiter">HR / Recruiter</option>
+            <option value="CEO or business leader">CEO / Business leader</option>
+            <option value="Founder or entrepreneur">Founder / Entrepreneur</option>
+            <option value="Student">Student</option>
+            <option value="Job seeker">Job seeker</option>
+            <option value="Sales professional">Sales professional</option>
+            <option value="Software developer">Software developer</option>
+            <option value="Marketing professional">Marketing professional</option>
+            <option value="Customer or client">Customer / Client</option>
+            <option value="custom">Custom role</option>
+          </select>
         </label>
-        <button id="readPost" class="secondary" type="button">Use Visible Page Text</button>
-        <label>
-          LinkedIn post
-          <textarea id="postText" rows="7" placeholder="Paste the post text here"></textarea>
+        <label>Comment goal
+          <select id="commentGoal">
+            <option value="build a genuine professional connection">Build a connection</option>
+            <option value="share a useful professional perspective">Share a perspective</option>
+            <option value="ask a thoughtful relevant question">Ask a question</option>
+            <option value="show interest in an opportunity">Show interest</option>
+            <option value="congratulate the author naturally">Congratulate</option>
+            <option value="start a subtle hiring conversation">Explore hiring fit</option>
+          </select>
         </label>
-        <button id="suggestComments" class="primary" type="button">Suggest Comments</button>
-        <div id="commentResult" class="result empty">No suggestions yet.</div>
+        <label>Additional context
+          <input id="persona" type="text" placeholder="Example: Friendly, concise, interested in AI">
+        </label>
+        <p class="hint">Choose the role you want to speak as. Changes save automatically.</p>
+        <p class="hint">Note: Comment buttons will appear inline on LinkedIn posts. Click them to generate natural, conversational suggestions.</p>
+        <div id="commentResult" class="result empty">Comments will appear here when you use the inline post buttons.</div>
       </section>
     </main>
     <script src="popup.js"></script>

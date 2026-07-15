@@ -1,14 +1,27 @@
 import os
+import time
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://staffing:staffing@localhost:5433/staffing_agents",
+)
 
 
 def get_conn():
-    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+    last_error = None
+    for attempt in range(10):
+        try:
+            return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+        except psycopg2.OperationalError as exc:
+            last_error = exc
+            if attempt == 9:
+                raise
+            time.sleep(2)
+    raise last_error
 
 
 def init_db():

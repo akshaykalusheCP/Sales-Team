@@ -8,7 +8,12 @@ services:
       POSTGRES_PASSWORD: staffing
       POSTGRES_DB: staffing_agents
     ports:
-      - "${POSTGRES_HOST_PORT:-55433}:5432"
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staffing -d staffing_agents"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - staffing_pg_data:/var/lib/postgresql/data
 
@@ -17,8 +22,14 @@ services:
     container_name: staffing_agents_app
     restart: unless-stopped
     env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://staffing:staffing@postgres:5432/staffing_agents}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-cohere/north-mini-code:free}
+      OPENROUTER_VISION_MODEL: ${OPENROUTER_VISION_MODEL:-google/gemma-4-26b-a4b-it:free}
+      OPENROUTER_COMMENT_MODEL: ${OPENROUTER_COMMENT_MODEL:-cohere/north-mini-code:free}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     ports:
       - "8000:8000"
     volumes:
